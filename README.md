@@ -2,6 +2,8 @@
 
 A working collection of teaching materials and reading-group notes on neural dynamics. Materials are mainly in Japanese and will be revised and expanded over time.
 
+[Open the reading-group slides](https://geraldine120712.github.io/neural-dynamics-notes/)
+
 ## Materials
 
 - [Wilson–Cowan notebook](notebooks/wilson-cowan.ipynb): a simulation exercise used in a class for third-year undergraduate students, with time series and phase-plane plots.
@@ -11,7 +13,7 @@ A working collection of teaching materials and reading-group notes on neural dyn
 
 Run the notebook in Jupyter or Google Colab with NumPy, SciPy and Matplotlib installed. Change the parameters in the final code cell and rerun it to compare the plots.
 
-Download the HTML slide file and open it in a browser. Use the arrow keys to navigate and the sliders and draggable figures to explore the examples. An internet connection is needed for the externally loaded fonts and equation renderer.
+Open the slides using the link above, or download the HTML slide file and open it in a browser. Use the arrow keys to navigate and the sliders and draggable figures to explore the examples. An internet connection is needed for the externally loaded fonts and equation renderer.
 
 ## Work in progress
 
