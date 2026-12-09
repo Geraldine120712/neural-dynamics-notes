@@ -46,6 +46,10 @@ button:hover{border-color:var(--mute)}button:focus-visible,input:focus-visible,s
 .b{color:var(--blue)}.r{color:var(--red)}.m{color:var(--mute)}
 .small{font-size:14px;color:var(--mute)}
 .frag{opacity:.2;transition:opacity .3s}.frag.on{opacity:1}
+.jump-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+button.jump{min-height:34px;padding:0 12px;font-size:13px;color:var(--blue);border-color:color-mix(in srgb,var(--blue) 35%,var(--rule));background:var(--blueSoft)}
+button.jump:hover{border-color:var(--blue)}
+.tag-sup{display:inline-block;font-size:13px;font-weight:700;color:var(--blue);background:var(--blueSoft);padding:2px 10px;border-radius:999px;margin-bottom:6px}
 ol.steps{padding-left:1.4em;margin:0}ol.steps li{margin-bottom:10px}
 @media (max-width:860px){.cols,.cols.even{grid-template-columns:minmax(0,1fr)}.fig{height:clamp(240px,46vh,420px)}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -225,6 +229,7 @@ ol.steps{padding-left:1.4em;margin:0}ol.steps li{margin-bottom:10px}
 ・1変数なら\(\;\mathbf{F'(U_0)&lt;0}\)</div>
 </div>
 <p class="small">※離散の「\(|\lambda|&lt;1\)」と連続の「\(\mathrm{Re}(\lambda)&lt;0\)」は、1ステップの倍率\(\lambda^t\)か連続時間の指数\(e^{\lambda t}\)かの違い。なお\(|\lambda_i|=1\)や\(\mathrm{Re}(\lambda_i)=0\)の臨界時（非双曲点）は線形化だけでは判定できず、高次項の解析が必要。</p>
+<div class="jump-row"><button class="jump" data-jump="24">補足①：ヤコビ行列と線形化 →</button><button class="jump" data-jump="25">補足②：固有値と安定性・オイラーの公式 →</button></div>
 </div></section>
 
 <!-- 9 -->
@@ -286,6 +291,7 @@ ol.steps{padding-left:1.4em;margin:0}ol.steps li{margin-bottom:10px}
 <p>・\(\varepsilon>0\)（発散系）も\(\varepsilon&lt;0\)（単安定系）も、\(\varepsilon\)をわずかに動かしても振る舞いは変わらない＝<b>構造安定</b>。</p>
 <p>・\(\varepsilon=0\)（同心円の振動系）は、ほんの少しでも\(\varepsilon\)を動かすと発散か収束に一変する＝<b>構造不安定</b>。</p>
 <div class="box">神経回路網では外部刺激\(\bar s\)などのパラメータを連続的に変えたとき、こうした構造不安定の境目をまたぐことで動作が劇的に切り替わる。</div>
+<div class="jump-row"><button class="jump" data-jump="25">補足②：複素固有値とオイラーの公式 →</button></div>
 </div>
 </div>
 </div></section>
@@ -366,6 +372,7 @@ ol.steps{padding-left:1.4em;margin:0}ol.steps li{margin-bottom:10px}
 <li class="frag">\(W&lt;0\)では\(F\)は単調減少。境目は\(F'(X_0)=-1\)（4.32）で、同じ計算から\(|S|=-h(W)\)。</li>
 </ol>
 <div class="ctrl"><button id="stepNext">次のステップ</button><button id="stepAll">すべて表示</button></div>
+<div class="jump-row"><button class="jump" data-jump="26">補足③：微積分の基本定理と合成関数の微分 →</button></div>
 </div>
 <div>
 <div class="fig s"><canvas id="cvTan"></canvas></div>
@@ -552,6 +559,86 @@ ol.steps{padding-left:1.4em;margin:0}ol.steps li{margin-bottom:10px}
 </div>
 </div></section>
 
+<!-- 25 -->
+<section class="slide" id="s25"><div class="in">
+<span class="tag-sup">数学補足①（スライド8）</span>
+<h2>ヤコビ行列と線形化</h2>
+<p class="lead">非線形関数でも平衡点のすぐ近くだけを見れば「接線（1次式）」で近似できる。ヤコビ行列はその多変数版。</p>
+<div class="cols even">
+<div>
+<div class="box"><b>1変数の線形近似（1次テイラー展開）</b>
+\[F(X_0+\varepsilon)=F(X_0)+F'(X_0)\varepsilon+O(\varepsilon^2)\]
+微小なずれ\(\varepsilon\)に対して高次項\(\varepsilon^2\)は無視できるため、ずれの変化は平衡点での傾き\(F'(X_0)\)だけで決まる。</div>
+<div class="box"><b>多変数への拡張</b>：\(\mathbf X=(X_1,\dots,X_m)^\top\)に対し、各成分\(F_i\)はすべての\(X_j\)の影響を受ける：
+\[F_i(\mathbf X_0+\boldsymbol\varepsilon)\fallingdotseq F_i(\mathbf X_0)+\sum_{j=1}^m\frac{\partial F_i}{\partial X_j}(\mathbf X_0)\,\varepsilon_j\]</div>
+</div>
+<div>
+<div class="box"><b>ヤコビ行列（偏微分の表）</b>
+\[\mathrm A=\frac{\partial\mathbf F}{\partial\mathbf X}\Big|_{\mathbf X_0}=\begin{bmatrix}\dfrac{\partial F_1}{\partial X_1}&\cdots&\dfrac{\partial F_1}{\partial X_m}\\\vdots&\ddots&\vdots\\\dfrac{\partial F_m}{\partial X_1}&\cdots&\dfrac{\partial F_m}{\partial X_m}\end{bmatrix}\]
+これを使うと\(\mathbf F(\mathbf X_0+\boldsymbol\varepsilon)\fallingdotseq\mathbf X_0+\mathrm A\boldsymbol\varepsilon\)（4.18）と1本の式にまとまる。</div>
+<div class="box"><b>具体例（スライド11の2変数系）</b><br>
+\(F_1=-X_2+\varepsilon X_1,\;F_2=X_1+\varepsilon X_2\)をそれぞれ\(X_1,X_2\)で偏微分すると、
+\(\mathrm A=\begin{bmatrix}\varepsilon&-1\\1&\varepsilon\end{bmatrix}\)が得られる。</div>
+</div>
+</div>
+<div class="jump-row"><button class="jump" data-back="7">← 元のスライドへ戻る</button><button class="jump" data-jump="25">補足②：固有値とオイラーの公式 →</button></div>
+</div></section>
+
+<!-- 26 -->
+<section class="slide" id="s26"><div class="in">
+<span class="tag-sup">数学補足②（スライド8・11）</span>
+<h2>固有値と安定性・オイラーの公式</h2>
+<p class="lead">行列\(\mathrm A\)の作用を「伸び縮み（固有値）」と「回転（虚部）」に分解すると、安定性判定と渦巻きの理由が一目でわかる。</p>
+<div class="cols even">
+<div>
+<div class="box"><b>固有値\(\lambda\)と固有ベクトル\(\mathbf v\)</b>
+\[\mathrm A\mathbf v=\lambda\mathbf v\]
+方向\(\mathbf v\)に沿ったずれは、\(\mathrm A\)を掛けるたびに\(\lambda\)倍されるだけ。</div>
+<div class="box"><b>離散時間と連続時間の違い</b><br>
+・<b>離散</b>（\(\boldsymbol\varepsilon(t)=\mathrm A^t\boldsymbol\varepsilon(0)\)）：固有方向では\(\lambda_i^t\)倍。<br>
+　⇒ \(|\lambda_i|&lt;1\)なら0へ収束、\(|\lambda_i|&gt;1\)なら発散。<br>
+・<b>連続</b>（\(\dot{\boldsymbol\varepsilon}=\mathrm A\boldsymbol\varepsilon\)）：1変数\(\dot\varepsilon=\lambda\varepsilon\)の解\(\varepsilon(0)e^{\lambda t}\)と同じく、固有方向では\(e^{\lambda_i t}\)倍。</div>
+</div>
+<div>
+<div class="box"><b>複素固有値とオイラーの公式</b><br>
+\(\lambda=\varepsilon+i\omega\)（\(\varepsilon=\mathrm{Re}(\lambda),\;\omega=\mathrm{Im}(\lambda)\)）のとき：
+\[e^{(\varepsilon+i\omega)t}=e^{\varepsilon t}\,e^{i\omega t}=e^{\varepsilon t}(\cos\omega t+i\sin\omega t)\]
+・<b>実部\(\varepsilon\)</b>：振幅の増減\(e^{\varepsilon t}\)を決める（\(\varepsilon&lt;0\)で収束、\(\varepsilon&gt;0\)で発散、\(\varepsilon=0\)で一定）。<br>
+・<b>虚部\(\omega\)</b>：回転・振動の速さ（\(\cos\omega t,\sin\omega t\)）を決める。</div>
+<div class="box"><b>スライド11への適用</b><br>
+\(\det(\mathrm A-\lambda\mathrm I)=(\varepsilon-\lambda)^2+1=0\)より\(\lambda=\varepsilon\pm i\)（\(\omega=1\)）。<br>
+⇒ 半径が\(e^{\varepsilon t}\)で変化しながら回転する渦巻きになり、\(\varepsilon=0\)のときだけ同心円となる。</div>
+</div>
+</div>
+<div class="jump-row"><button class="jump" data-back="7">← 元のスライドへ戻る</button><button class="jump" data-jump="24">← 補足①</button><button class="jump" data-jump="26">補足③：微積分の基本定理 →</button></div>
+</div></section>
+
+<!-- 27 -->
+<section class="slide" id="s27"><div class="in">
+<span class="tag-sup">数学補足③（スライド15）</span>
+<h2>微積分の基本定理と合成関数の微分</h2>
+<p class="lead">積分形式で定義された誤差関数\(\Psi(u)\)を含む\(F(X;W,S)=\Psi(WX+S)\)から、式(4.28)の導関数を導く手順。</p>
+<div class="cols even">
+<div>
+<div class="box"><b>1. 微積分の基本定理（積分の微分）</b>
+\[\frac{d}{du}\int_0^u f(t)\,dt=f(u)\]
+誤差関数\(\Psi(u)=\sqrt{\frac{2}{\pi}}\int_0^u e^{-t^2/2}\,dt\)に適用すると、積分がそのまま外れて：
+\[\Psi'(u)=\sqrt{\frac{2}{\pi}}\,e^{-u^2/2}\]
+常に\(\Psi'(u)&gt;0\)なので\(\Psi\)は単調増加。また被積分関数\(e^{-t^2/2}\)は偶関数なので\(\Psi(-u)=-\Psi(u)\)（奇関数）。</div>
+</div>
+<div>
+<div class="box"><b>2. 合成関数の微分（連鎖律）</b><br>
+\(u=WX+S\)とおくと\(F(X)=\Psi(u)\)なので、
+\[F'(X)=\frac{dF}{du}\cdot\frac{du}{dX}=\Psi'(WX+S)\cdot W\]
+\[=\sqrt{\frac{2}{\pi}}\,W\exp\!\left\{-\frac{(WX+S)^2}{2}\right\}\quad(4.28)\]</div>
+<div class="box"><b>3. 最大値の位置と0/1モデル</b><br>
+指数部\(-(WX+S)^2/2\le 0\)は\(WX+S=0\)すなわち\(X=-S/W\)で最大値0（\(\exp(0)=1\)）をとるため、\(|F'(X)|\)の最大値は\(\sqrt{2/\pi}\,|W|\)。<br>
+※0/1モデルの\(\Phi(u)\)も同様に\(\Phi'(u)=\frac{1}{\sqrt{2\pi}}e^{-u^2/2}\)。</div>
+</div>
+</div>
+<div class="jump-row"><button class="jump" data-back="14">← 元のスライドへ戻る</button><button class="jump" data-jump="25">← 補足②</button></div>
+</div></section>
+
 </main>
 
 <style>
@@ -560,7 +647,7 @@ ol.steps{padding-left:1.4em;margin:0}ol.steps li{margin-bottom:10px}
 .nav span{font-size:14px;font-variant-numeric:tabular-nums;min-width:4.2em;text-align:center}
 .probe{position:absolute;width:0;height:0;overflow:hidden}
 </style>
-<nav class="nav" aria-label="スライド操作"><button id="prev" aria-label="前へ">‹</button><span id="cnt">1 / 24</span><button id="next" aria-label="次へ">›</button><button id="fs">全画面</button></nav>
+<nav class="nav" aria-label="スライド操作"><button id="prev" aria-label="前へ">‹</button><span id="cnt">1 / 27</span><button id="next" aria-label="次へ">›</button><button id="fs">全画面</button></nav>
 <span class="probe" id="probe"></span>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
@@ -875,6 +962,9 @@ const next=()=>{const f=slides[cur].querySelector('.frag:not(.on)');if(f){f.clas
 const upd=()=>{const i=Math.round(deck.scrollLeft/deck.clientWidth);if(i!==cur){cur=i;try{history.replaceState(null,'','#s'+(i+1))}catch(e){}}$('#cnt').textContent=`${cur+1} / ${slides.length}`};
 deck.addEventListener('scroll',upd,{passive:true});
 $('#prev').onclick=()=>go(cur-1);$('#next').onclick=next;
+let backTo=null;
+$$('[data-jump]').forEach(b=>b.addEventListener('click',()=>{if(cur<24)backTo=cur;go(+b.dataset.jump)}));
+$$('[data-back]').forEach(b=>b.addEventListener('click',()=>{const t=backTo!==null?backTo:+b.dataset.back;backTo=null;go(t)}));
 $('#fs').onclick=()=>{try{const p=document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();p&&p.catch&&p.catch(()=>{})}catch(e){}};
 $('#stepNext').onclick=()=>{const f=$('#steps .frag:not(.on)');if(f)f.classList.add('on')};$('#stepAll').onclick=()=>$$('#steps .frag').forEach(f=>f.classList.add('on'));
 document.addEventListener('keydown',e=>{const t=e.target.tagName;if(t==='INPUT'||t==='SELECT'||t==='TEXTAREA')return;
