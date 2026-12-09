@@ -9,6 +9,8 @@ A working collection of teaching materials and reading-group notes on neural dyn
 - [Wilson–Cowan notebook](notebooks/wilson-cowan.ipynb): a simulation exercise used in a class for third-year undergraduate students, with time series and phase-plane plots.
 - [Macroscopic neural dynamics slides](slides/amari-macroscopic-dynamics.html): interactive HTML slides for a reading group on Chapter 4 of Shun-ichi Amari’s 『神経回路網の数理』.
 
+- [Reading-group slide template](templates/rindoku_template.html) and [Japanese usage guide](templates/README.md): a reusable HTML template with examples and prompts for preparing interactive slides.
+
 ## Using the files
 
 Run the notebook in Jupyter or Google Colab with NumPy, SciPy and Matplotlib installed. Change the parameters in the final code cell and rerun it to compare the plots.

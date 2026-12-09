@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>輪読スライド テンプレート</title>
+<!--
+  ============================================================
+  輪読用・触って動かせるスライド テンプレート
+  ------------------------------------------------------------
+  使い方
+   1. このファイルをコピーして名前を変える。
+   2. <main id="deck"> の中に <section class="slide"> を足していく。
+      ・数式は \( ... \)（文中）と \[ ... \]（別行）で書く（KaTeX）。
+      ・1行ずつ見せたいものには class="frag" を付ける（→キーで順に表示）。
+   3. 動く図を作るときは、<canvas id="..."> を置き、
+      下の <script> の「スライドごとの図」に同じ形でブロックを足す。
+   4. ブラウザで開いて確認する（← → キーで移動）。
+  必要なもの：ブラウザとネット接続（KaTeX とフォントを読み込むため）。
+  ============================================================
+-->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<style>
+/* ---- 色（ここを変えれば全体の配色が変わる） ---- */
+:root{--bg:#ffffff;--ink:#111418;--mute:#5b616b;--rule:#dadde3;--panel:#f2f4f7;--blue:#1d4ed8;--red:#d93a16}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:17px/1.6 "Hiragino Sans","Noto Sans JP","Yu Gothic",sans-serif;overflow:hidden}
+/* ---- スライドの並べ方（横スクロール） ---- */
+.deck{display:flex;height:100%;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none}
+.deck::-webkit-scrollbar{display:none}
+.slide{flex:0 0 100%;height:100%;overflow-y:auto;scroll-snap-align:start;padding:clamp(18px,3vw,44px) max(4vw,16px) 80px}
+.in{max-width:1240px;margin:0 auto}
+h1,h2{font-weight:700;line-height:1.15;margin:0}
+h1{font-size:clamp(34px,5vw,60px)}
+h2{font-size:clamp(26px,3vw,38px);margin-bottom:6px}
+.lead{color:var(--mute);margin:0 0 18px}
+/* ---- 2段組み（狭い画面では縦に並ぶ） ---- */
+.cols{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:32px;align-items:start}
+@media (max-width:860px){.cols{grid-template-columns:minmax(0,1fr)}}
+/* ---- 図の箱 ---- */
+.fig{position:relative;height:clamp(260px,52vh,520px)}
+.fig canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+.box{background:var(--panel);border-radius:10px;padding:14px 18px;margin-bottom:12px}
+/* ---- 操作パネル ---- */
+.ctrl{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;margin-top:10px;font-size:14px}
+.ctrl label{display:flex;align-items:center;gap:8px}
+.ctrl output{min-width:3em;font-variant-numeric:tabular-nums}
+input[type=range]{width:140px;accent-color:var(--blue)}
+button{font:inherit;font-size:14px;min-height:38px;padding:0 14px;border:1px solid var(--rule);background:var(--panel);color:var(--ink);border-radius:8px;cursor:pointer}
+.ro{font-size:14px;color:var(--mute);margin-top:8px}
+.b{color:var(--blue)}.r{color:var(--red)}
+/* ---- 1行ずつ表示 ---- */
+.frag{opacity:.15;transition:opacity .3s}.frag.on{opacity:1}
+/* ---- ページ番号 ---- */
+.nav{position:fixed;right:16px;bottom:12px;display:flex;gap:6px;align-items:center;background:var(--bg);padding:6px;border:1px solid var(--rule);border-radius:10px}
+.nav span{font-size:14px;min-width:4em;text-align:center}
+</style>
+</head>
+<body>
+<main class="deck" id="deck">
+
+<!-- ========== スライド1：タイトル ========== -->
+<section class="slide"><div class="in">
+<h1>（章のタイトル）</h1>
+<p class="lead">『（書名）』第◯章 輪読　／　← → キーでページ送り</p>
+</div></section>
+
+<!-- ========== スライド2：数式と、1行ずつ表示する例 ========== -->
+<section class="slide"><div class="in">
+<h2>例：式を1行ずつ導く</h2>
+<p class="lead">→キーを押すたびに、次の行が濃くなる。</p>
+<ol>
+<li class="frag">平衡状態の条件：\(X_0 = F(X_0)\)</li>
+<li class="frag">線形化：\(X_{t+1}-X_0 \approx F'(X_0)\,(X_t-X_0)\)</li>
+<li class="frag">ずれは毎ステップ \(F'(X_0)\) 倍される。よって \(|F'(X_0)|&lt;1\) なら安定。</li>
+</ol>
+<div class="box">\[ F(X) = \tanh(WX + S) \]</div>
+</div></section>
+
+<!-- ========== スライド3：動く図の例（スライダー＋クリック） ========== -->
+<section class="slide"><div class="in">
+<h2>例：パラメータを動かすと交点が変わる</h2>
+<p class="lead">\(Y=F(X)\) と \(Y=X\) の交点が平衡状態。図をクリックすると、そこを初期値にしてクモの巣図を描く。</p>
+<div class="cols">
+<div><div class="fig"><canvas id="cvDemo"></canvas></div></div>
+<div>
+<div class="ctrl">
+<label>\(W\) <input type="range" id="sW" min="0" max="4" step="0.05" value="2"><output id="sWo"></output></label>
+<label>\(S\) <input type="range" id="sS" min="-1.5" max="1.5" step="0.05" value="0"><output id="sSo"></output></label>
+</div>
+<div class="ro" id="demoRo"></div>
+<div class="box" style="margin-top:12px">● 安定な平衡点（傾きの絶対値 &lt; 1）<br>○ 不安定な平衡点</div>
+</div>
+</div>
+</div></section>
+
+<!-- ========== ここに新しいスライドを足す ==========
+<section class="slide"><div class="in">
+<h2>タイトル</h2>
+<p class="lead">一言で言うと何か。</p>
+...
+</div></section>
+-->
+
+</main>
+<nav class="nav"><button id="prev">‹</button><span id="cnt"></span><button id="next">›</button></nav>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<script>
+{
+/* ---------- 数式を描く（KaTeX） ---------- */
+try{renderMathInElement(document.body,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false})}catch(e){}
+
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const css=k=>getComputedStyle(document.documentElement).getPropertyValue(k).trim();
+const fx=(v,d=2)=>Number(v).toFixed(d).replace('-','−');
+
+/* ---------- 共通の描画関数 ----------
+   axes(canvas, [xmin,xmax], [ymin,ymax], {xt:[目盛], yt:[目盛], xl:'x軸名', yl:'y軸名'})
+   が返すもの：
+     P.curve(関数, x0, x1, 色, 太さ, 破線)  … 曲線を描く
+     P.dot(x, y, 塗りつぶすか, 色)          … 点を描く（安定=塗り、不安定=白抜き）
+     P.line(x0,y0,x1,y1, 色)               … 線分を描く
+     P.ix(画面x), P.iy(画面y)              … クリック位置をグラフの座標に直す */
+function axes(cv,xr,yr,o={}){
+ const r=cv.getBoundingClientRect(),d=window.devicePixelRatio||1,w=r.width,h=r.height;
+ cv.width=Math.round(w*d);cv.height=Math.round(h*d);
+ const g=cv.getContext('2d');g.setTransform(d,0,0,d,0,0);g.clearRect(0,0,w,h);
+ const m={l:44,r:14,t:12,b:34},pw=w-m.l-m.r,ph=h-m.t-m.b;
+ const sx=v=>m.l+(v-xr[0])/(xr[1]-xr[0])*pw, sy=v=>m.t+ph-(v-yr[0])/(yr[1]-yr[0])*ph;
+ g.font='13px sans-serif';g.strokeStyle=css('--rule');g.fillStyle=css('--mute');g.lineWidth=1;
+ g.textAlign='center';g.textBaseline='top';
+ for(const v of o.xt||[]){g.beginPath();g.moveTo(sx(v),m.t);g.lineTo(sx(v),m.t+ph);g.stroke();g.fillText(fx(v,1),sx(v),m.t+ph+5)}
+ g.textAlign='right';g.textBaseline='middle';
+ for(const v of o.yt||[]){g.beginPath();g.moveTo(m.l,sy(v));g.lineTo(m.l+pw,sy(v));g.stroke();g.fillText(fx(v,1),m.l-6,sy(v))}
+ g.fillStyle=css('--ink');g.font='italic 14px serif';g.textAlign='left';g.textBaseline='top';
+ if(o.yl)g.fillText(o.yl,m.l+6,m.t+2);
+ if(o.xl){g.textAlign='right';g.textBaseline='bottom';g.fillText(o.xl,m.l+pw,m.t+ph-4)}
+ const clip=fn=>{g.save();g.beginPath();g.rect(m.l,m.t,pw,ph);g.clip();fn();g.restore()};
+ return{g,
+  ix:p=>xr[0]+(p-m.l)/pw*(xr[1]-xr[0]), iy:p=>yr[0]+(m.t+ph-p)/ph*(yr[1]-yr[0]),
+  curve:(f,x0,x1,col,lw=2,dash=[])=>clip(()=>{g.strokeStyle=col;g.lineWidth=lw;g.setLineDash(dash);g.beginPath();for(let i=0;i<=300;i++){const x=x0+(x1-x0)*i/300;i?g.lineTo(sx(x),sy(f(x))):g.moveTo(sx(x),sy(f(x)))}g.stroke();g.setLineDash([])}),
+  line:(x0,y0,x1,y1,col,lw=1.5)=>clip(()=>{g.strokeStyle=col;g.lineWidth=lw;g.beginPath();g.moveTo(sx(x0),sy(y0));g.lineTo(sx(x1),sy(y1));g.stroke()}),
+  dot:(x,y,filled,col)=>{g.beginPath();g.arc(sx(x),sy(y),6,0,7);if(filled){g.fillStyle=col;g.fill()}else{g.fillStyle=css('--bg');g.fill();g.strokeStyle=col;g.lineWidth=2;g.stroke()}}};
+}
+/* f(x)=0 の解を区間 [a,b] で全部探す */
+const roots=(f,a,b,N=600)=>{const r=[];let x0=a,f0=f(a);for(let i=1;i<=N;i++){const x1=a+(b-a)*i/N,f1=f(x1);if(f0*f1<0){let lo=x0,hi=x1;for(let k=0;k<50;k++){const mid=(lo+hi)/2;if(f(lo)*f(mid)<=0)hi=mid;else lo=mid}r.push((lo+hi)/2)}else if(f1===0)r.push(x1);x0=x1;f0=f1}return r};
+/* スライダーと変数をつなぐ：動かすたびに draw() を呼ぶ */
+const bind=(id,st,key,draw)=>{const el=$('#'+id),o=$('#'+id+'o');const up=()=>{st[key]=+el.value;if(o)o.textContent=fx(st[key]);draw()};el.addEventListener('input',up);if(o)o.textContent=fx(+el.value)};
+/* 図の箱の大きさが変わったら描き直す */
+const watch=(cv,draw)=>new ResizeObserver(draw).observe(cv);
+
+/* ---------- スライドごとの図 ----------
+   新しい図を足すときは、このブロックをコピーして
+   canvas の id・状態(st)・描く内容(draw) を書き換える。 */
+{
+ const cv=$('#cvDemo'), st={W:2,S:0,x1:0.3};
+ const F=x=>Math.tanh(st.W*x+st.S);
+ let P=null;
+ const draw=()=>{
+  P=axes(cv,[-1.2,1.2],[-1.2,1.2],{xt:[-1,0,1],yt:[-1,0,1],xl:'X',yl:'F(X)'});
+  P.curve(x=>x,-1.2,1.2,css('--mute'),1.2,[5,4]);      // Y = X
+  P.curve(F,-1.2,1.2,css('--blue'),2.5);                // Y = F(X)
+  let x=st.x1;                                          // クモの巣図
+  for(let i=0;i<20;i++){const y=F(x);P.line(x,x,x,y,css('--red'));P.line(x,y,y,y,css('--red'));x=y}
+  const fp=roots(x=>F(x)-x,-1.2,1.2).map(x=>{const d=(F(x+1e-5)-F(x-1e-5))/2e-5;return{x,d,st:Math.abs(d)<1}});
+  fp.forEach(p=>P.dot(p.x,p.x,p.st,css('--ink')));
+  $('#demoRo').textContent='平衡点：'+fp.map(p=>`X₀ = ${fx(p.x)}（F′ = ${fx(p.d)}、${p.st?'安定':'不安定'}）`).join('、');
+ };
+ bind('sW',st,'W',draw);bind('sS',st,'S',draw);
+ cv.addEventListener('pointerdown',e=>{if(!P)return;const r=cv.getBoundingClientRect();st.x1=P.ix(e.clientX-r.left);draw()});
+ watch(cv,draw);
+}
+
+/* ---------- ページ送り（触らなくてよい） ---------- */
+const deck=$('#deck'),slides=$$('.slide');let cur=0;
+const go=i=>{i=Math.max(0,Math.min(slides.length-1,i));deck.scrollTo({left:i*deck.clientWidth,behavior:'smooth'})};
+const next=()=>{const f=slides[cur].querySelector('.frag:not(.on)');if(f){f.classList.add('on');return}go(cur+1)};
+deck.addEventListener('scroll',()=>{cur=Math.round(deck.scrollLeft/deck.clientWidth);$('#cnt').textContent=`${cur+1} / ${slides.length}`},{passive:true});
+$('#cnt').textContent=`1 / ${slides.length}`;
+$('#prev').onclick=()=>go(cur-1);$('#next').onclick=next;
+document.addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;
+ if(['ArrowRight','PageDown',' '].includes(e.key)){e.preventDefault();next()}
+ else if(['ArrowLeft','PageUp'].includes(e.key)){e.preventDefault();go(cur-1)}});
+addEventListener('resize',()=>go(cur));
+}
+</script>
+</body>
+</html>
